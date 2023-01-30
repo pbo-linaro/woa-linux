@@ -12,7 +12,7 @@ system.
 On a debian system:
 
 ```
-$ sudo apt install qemu-user-static
+sudo apt install qemu-user-static
 ```
 
 Usage
@@ -24,10 +24,10 @@ It will build a docker container and wine for this architecture.
 First time will be long.
 
 ```
-$ ./run.sh x64 which wine
-$(pwd)/build/wine_x64/src/wine
-$ ./run.sh arm64 which wine
-$(pwd)/build/wine_arm64/src/wine
+./run.sh x64 which wine
+# .../build/wine_x64/src/wine
+./run.sh arm64 which wine
+# .../build/wine_arm64/src/wine
 ```
 
 The executed container will map your user, and your HOME automatically.
