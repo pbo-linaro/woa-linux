@@ -2,3 +2,61 @@
 
 This project aims to build and run binaries for Windows on Arm from Linux, using
 Docker, Wine and Qemu.
+
+Prerequisites
+-------------
+
+You are expected to have docker, and qemu-user binaries installed on your
+system.
+
+On a debian system:
+
+```
+$ sudo apt install qemu-user-static
+```
+
+Usage
+-----
+
+run.sh needs an architecture (x64 or arm64) and a command in parameter.
+
+It will build a docker container and wine for this architecture.
+First time will be long.
+
+```
+$ ./run.sh x64 which wine
+$(pwd)/build/wine_x64/src/wine
+$ ./run.sh arm64 which wine
+$(pwd)/build/wine_arm64/src/wine
+```
+
+The executed container will map your user, and your HOME automatically.
+
+Files
+-----
+
+* containers: scripts and dockerfiles to create docker container for x64 and arm64
+* wine: script to build and run wine
+* get_msvc.sh: download msvc using https://github.com/mstorsjo/msvc-wine
+* run.sh: builds wine, and run a container with it
+
+Hello world example
+-------------------
+
+```
+# download msvc
+./run.sh x64 ./get_msvc.sh
+# create source file
+echo '#include <stdio.h>' > hello_world.c
+echo 'int main() {printf("Hello World\n");}' >> hello_world.c
+# compile it for x64
+./run.sh x64 ./build/msvc/bin/x64/cl hello_world.c
+file hello_world.exe # x64
+# execute the binary using wine
+./run.sh x64 wine ./hello_world.exe
+# compile it for arm64 (using x64 -> arm64 cl wrapper script from msvc-wine)
+./run.sh x64 ./build/msvc/bin/arm64/cl hello_world.c
+file hello_world.exe # now aarch64
+# execute it using wine-arm64
+./run.sh arm64 wine ./hello_world.exe
+```
