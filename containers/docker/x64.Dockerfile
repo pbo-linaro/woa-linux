@@ -1,4 +1,4 @@
-FROM debian:bullseye
+FROM amd64/debian:bullseye
 
 RUN echo "deb-src http://deb.debian.org/debian/ bullseye main" >> /etc/apt/sources.list
 
