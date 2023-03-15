@@ -21,16 +21,25 @@ Usage
 run.sh needs an architecture (x64 or arm64) and a command in parameter.
 
 It will build a docker container and wine for this architecture.
-First time will be long.
+The executed container will map your user, and your HOME automatically.
+
+NOTE: First time will be long, as it will clone + build wine.
 
 ```
 ./run.sh x64 which wine
-# .../build/wine_x64/src/wine
+# .../build/wine-8.0-x64/src/wine
 ./run.sh arm64 which wine
-# .../build/wine_arm64/src/wine
+# .../build/wine-8.0-arm64/src/wine
 ```
 
-The executed container will map your user, and your HOME automatically.
+To build a specific wine version, use WINE_VERSION env var:
+
+```
+WINE_VERSION=8.3 ./run.sh x64 which wine
+# .../build/wine-8.3-x64/src/wine
+```
+
+You can see versions available here: https://github.com/wine-mirror/wine/tags 
 
 Files
 -----

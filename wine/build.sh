@@ -8,17 +8,19 @@ die()
     exit 1
 }
 
-[ $# -eq 1 ] || die "usage: src_dir"
+[ $# -eq 2 ] || die "usage: src_dir wine_version"
 
 src_dir=$1; shift
+wine_version=$1; shift
 
 checkout()
 {
     if [ -d $src_dir ]; then
         return
     fi
+    echo "clone wine-$wine_version"
     git clone https://github.com/wine-mirror/wine \
-        --depth 1 --single-branch --branch wine-8.0 $src_dir
+        --depth 1 --single-branch --branch wine-$wine_version $src_dir
 }
 
 build()

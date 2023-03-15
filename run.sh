@@ -19,9 +19,12 @@ case $arch in
     *) die "unknown architecture $arch" ;;
 esac
 
-wine_dir=$script_dir/build/wine_$arch/
+DEFAULT_WINE_VERSION=8.0
+WINE_VERSION=${WINE_VERSION:-$DEFAULT_WINE_VERSION}
+
+wine_dir=$script_dir/build/wine-${WINE_VERSION}-$arch/
 mkdir -p $wine_dir
 wine_src=$wine_dir/src/
 
-$script_dir/containers/$arch.sh $script_dir/wine/build.sh $wine_src
+$script_dir/containers/$arch.sh $script_dir/wine/build.sh $wine_src $WINE_VERSION
 $script_dir/containers/$arch.sh $script_dir/wine/run.sh $wine_src "$@"
