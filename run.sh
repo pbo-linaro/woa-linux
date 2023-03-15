@@ -25,6 +25,7 @@ WINE_VERSION=${WINE_VERSION:-$DEFAULT_WINE_VERSION}
 wine_dir=$script_dir/build/wine-${WINE_VERSION}-$arch/
 mkdir -p $wine_dir
 wine_src=$wine_dir/src/
+wine_prefix=$wine_dir/prefix/
 
 $script_dir/containers/$arch.sh $script_dir/wine/build.sh $wine_src $WINE_VERSION
-$script_dir/containers/$arch.sh $script_dir/wine/run.sh $wine_src "$@"
+$script_dir/containers/$arch.sh $script_dir/wine/run.sh $wine_src $wine_prefix "$@"
