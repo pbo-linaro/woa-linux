@@ -55,17 +55,22 @@ Hello world example
 ```
 # download msvc
 ./run.sh x64 ./get_msvc.sh
+
 # create source file
 echo '#include <stdio.h>' > hello_world.c
 echo 'int main() {printf("Hello World\n");}' >> hello_world.c
+
 # compile it for x64
 ./run.sh x64 ./build/msvc/bin/x64/cl hello_world.c
 file hello_world.exe # x64
+
 # execute the binary using wine
 ./run.sh x64 wine ./hello_world.exe
+
 # compile it for arm64 (using x64 -> arm64 cl wrapper script from msvc-wine)
 ./run.sh x64 ./build/msvc/bin/arm64/cl hello_world.c
 file hello_world.exe # now aarch64
+
 # execute it using wine-arm64
 ./run.sh arm64 wine ./hello_world.exe
 ```
