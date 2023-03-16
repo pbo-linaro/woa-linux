@@ -9,3 +9,4 @@ RUN apt update && apt install -y build-essential
 RUN apt update && apt install -y wget
 RUN apt update && apt install -y git
 RUN apt update && apt install -y ccache
+RUN apt update && apt install -y gdb htop
