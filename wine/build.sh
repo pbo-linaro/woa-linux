@@ -27,9 +27,7 @@ build()
 {
     pushd $src_dir >&/dev/null
     if [ ! -f .configured ]; then
-        export CC=clang
-        export CXX=clang++
-        ./configure --enable-win64
+        ./configure CC="ccache clang" aarch64_CC="ccache clang" --enable-win64
         touch .configured
     fi
     make -j$(nproc)

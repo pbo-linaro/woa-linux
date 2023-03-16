@@ -8,3 +8,4 @@ RUN apt update && apt install -y clang build-essential llvm lld
 RUN apt update && apt install -y build-essential
 RUN apt update && apt install -y wget
 RUN apt update && apt install -y git
+RUN apt update && apt install -y ccache
