@@ -34,11 +34,7 @@ build()
     pushd $src_dir >&/dev/null
     if [ ! -f .configured ]; then
         cc="ccache clang"
-        debug="-g -Og"
-        ./configure \
-            CC="$cc" x86_64_CC="$cc" aarch64_CC="$cc" \
-            CFLAGS="$debug" CROSSCFLAGS="$debug" \
-            --enable-win64
+        ./configure CC="$cc" x86_64_CC="$cc" aarch64_CC="$cc" --enable-win64
         touch .configured
     fi
     make -j$(nproc)
