@@ -37,6 +37,8 @@ To build a specific wine version, use WINE_VERSION env var:
 ```
 WINE_VERSION=8.3 ./run.sh x64 which wine
 # .../build/wine-8.3-x64/src/wine
+WINE_VERSION=master ./run.sh x64 which wine
+# .../build/wine-master-x64/src/wine
 ```
 
 You can see versions available here: https://github.com/wine-mirror/wine/tags 

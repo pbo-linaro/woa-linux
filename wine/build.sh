@@ -18,9 +18,15 @@ checkout()
     if [ -d $src_dir ]; then
         return
     fi
+
+    # detect if version is 8.0, and replace by wine-8.0
+    if [[ $wine_version =~ [0-9] ]]; then
+        wine_version=wine-$wine_version
+    fi
+
     echo "clone wine-$wine_version"
     git clone https://github.com/wine-mirror/wine \
-        --depth 1 --single-branch --branch wine-$wine_version $src_dir
+        --depth 1 --single-branch --branch $wine_version $src_dir
 }
 
 build()
