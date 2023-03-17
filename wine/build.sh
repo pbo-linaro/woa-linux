@@ -33,7 +33,8 @@ build()
 {
     pushd $src_dir >&/dev/null
     if [ ! -f .configured ]; then
-        cc="ccache clang"
+        local cc="ccache clang"
+        $cc --version
         ./configure CC="$cc" x86_64_CC="$cc" aarch64_CC="$cc" --enable-win64
         touch .configured
     fi
