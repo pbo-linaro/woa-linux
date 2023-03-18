@@ -29,10 +29,27 @@ checkout()
         --depth 1 --single-branch --branch $wine_version $src_dir
 }
 
+compiler_config()
+{
+    cat << EOF
+$(sha1sum $(which clang))
+$(clang --version)
+EOF
+}
+
 build()
 {
     pushd $src_dir >&/dev/null
-    if [ ! -f .configured ]; then
+
+    touch .compiler_config
+    local new_compiler=0
+    diff .compiler_config <(compiler_config) || new_compiler=1
+
+    if [ ! -f .configured ] || [ $new_compiler -eq 1 ]; then
+        rm -f .configured
+        git clean -ffdx
+        compiler_config > .compiler_config
+
         local cc="ccache clang"
         $cc --version
         ./configure CC="$cc" x86_64_CC="$cc" aarch64_CC="$cc" --enable-win64
