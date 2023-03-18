@@ -26,7 +26,8 @@ run.sh needs an architecture (x64 or arm64) and a command in parameter.
 It will build a docker container and wine for this architecture.
 The executed container will map your user, and your HOME automatically.
 
-NOTE: First time will be long, as it will clone + build wine.
+NOTE: First time will be long, as it will clone + build wine. ccache is used to
+speed up next builds.
 
 ```
 ./run.sh x64 which wine
