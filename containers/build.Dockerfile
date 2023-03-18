@@ -1,4 +1,4 @@
-FROM arm64v8/debian:bullseye
+FROM debian:bullseye
 
 RUN echo "deb-src http://deb.debian.org/debian/ bullseye main" >> /etc/apt/sources.list
 
@@ -19,3 +19,6 @@ RUN apt update && apt install -y gdb htop
 
 # link latest clang as clang
 RUN ln -sf /usr/bin/clang-${CLANG_VERSION} /usr/bin/clang
+
+# adds deps for msvc-wine
+RUN apt update && apt install -y python3 msitools python3-simplejson python3-six ca-certificates winbind
