@@ -21,8 +21,9 @@ esac
 
 script_dir=$(dirname $(readlink -f $0))
 build_dir=$script_dir/../build
+dockerfile=$build_dir/woa-linux-$arch.Dockerfile
 mkdir -p $build_dir
 # replace FROM debian by FROM $debian_arch/debian
 cat $script_dir/build.Dockerfile |
-    sed -e "s#FROM debian#FROM $debian_arch/debian#" > $build_dir/$arch.Dockerfile
-$script_dir/run_dockerfile.sh $build_dir/$arch.Dockerfile "$@"
+    sed -e "s#FROM debian#FROM $debian_arch/debian#" > $dockerfile
+$script_dir/run_dockerfile.sh $dockerfile "$@"
