@@ -3,6 +3,9 @@
 This project aims to build and run binaries for Windows on Arm from Linux, using
 Docker, Wine and Qemu.
 
+It can be used on a Linux arm64 or x64 system. The other architecture is
+emulated thanks to qemu-user. This will be slow, but it works!
+
 Prerequisites
 -------------
 
@@ -46,7 +49,7 @@ You can see versions available here: https://github.com/wine-mirror/wine/tags
 Files
 -----
 
-* containers: scripts and dockerfiles to create docker container for x64 and arm64
+* containers: scripts and dockerfile to create docker container for x64 and arm64
 * wine: script to build and run wine
 * get_msvc.sh: download msvc using https://github.com/mstorsjo/msvc-wine
 * run.sh: builds wine, and run a container with it
