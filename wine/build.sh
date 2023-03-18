@@ -24,7 +24,7 @@ checkout()
         wine_version=wine-$wine_version
     fi
 
-    echo "clone wine-$wine_version"
+    echo "clone wine at version $wine_version"
     git clone https://github.com/wine-mirror/wine \
         --depth 1 --single-branch --branch $wine_version $src_dir
 }
