@@ -20,8 +20,9 @@ RUN ln -sf /usr/bin/clang-${CLANG_VERSION} /usr/bin/clang
 # adds deps for msvc-wine
 RUN apt update && apt install -y python3 msitools python3-simplejson python3-six ca-certificates winbind
 
-# wine dependencies
-RUN apt update && apt install -y flex bison
+# wine dependencies: https://wiki.winehq.org/Building_Wine
+RUN apt update && apt install -y flex bison \
+    libkrb5-dev libgnutls28-dev
 
 # libunwind
 RUN apt update && apt install -y autoconf libtool
