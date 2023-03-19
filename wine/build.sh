@@ -52,7 +52,8 @@ build()
 
         local cc="ccache clang"
         $cc --version
-        ./configure CC="$cc" x86_64_CC="$cc" aarch64_CC="$cc" --enable-win64
+        ./configure CC="$cc" x86_64_CC="$cc" aarch64_CC="$cc" \
+            --enable-win64 --without-x --without-freetype
         touch .configured
     fi
     make -j$(nproc)
