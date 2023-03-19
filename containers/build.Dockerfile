@@ -22,3 +22,12 @@ RUN apt update && apt install -y python3 msitools python3-simplejson python3-six
 
 # wine dependencies
 RUN apt update && apt install -y flex bison
+
+# libunwind
+RUN apt update && apt install -y autoconf libtool
+env LIBUNWIND_VERSION=v1.7.0-rc2
+RUN cd /tmp && \
+    git clone https://github.com/libunwind/libunwind --single-branch --branch ${LIBUNWIND_VERSION} libunwind && \
+    cd libunwind && \
+    autoreconf -i && ./configure --prefix=/usr/ && make -j$(nproc) && make install && \
+    rm -rf /tmp/*
