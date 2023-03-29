@@ -47,6 +47,14 @@ WINE_VERSION=master ./run.sh x64 which wine
 
 You can see versions available here: https://github.com/wine-mirror/wine/tags 
 
+NOTE: wine can be pretty verbose sometimes, when reporting warnings or
+unimplemented functions. To silent it, define WINEDEBUG env var *inside*
+container:
+
+```
+./run.sh x64 env WINEDEBUG=-all wine cmd.exe /c "echo hello && exit"
+```
+
 Files
 -----
 
