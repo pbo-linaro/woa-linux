@@ -1,0 +1,31 @@
+default:
+    tags:
+        - linux-arm64
+
+.build_image: &build_image
+    # cleanup all docker images
+    -  docker system prune -a -f
+    - ./containers/build_unified_image.sh $WINE_VERSION wine-arm64:$WINE_VERSION
+
+build-one-wine-arm64-docker-image:
+  tags: [linux-arm64]
+  parallel:
+    matrix:
+      - WINE_VERSION: ["8.0"]
+  script:
+    - *build_image
+  rules:
+     - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+
+build-and-upload-wine-arm64-docker-image:
+  tags: [linux-arm64]
+  parallel:
+    matrix:
+      - WINE_VERSION: ["8.0", "8.1", "8.2", "8.3", "8.4", "8.5"]
+  script:
+    - *build_image
+    - docker login -u $DOCKERHUB_USERNAME -p $DOCKERHUB_PASSWORD
+    - docker tag wine-arm64:$WINE_VERSION pbolinaro/wine-arm64:$WINE_VERSION
+    - docker push pbolinaro/wine-arm64:$WINE_VERSION
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
