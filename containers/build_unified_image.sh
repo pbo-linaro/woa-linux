@@ -25,7 +25,7 @@ cat $script_dir/build.Dockerfile |
 export DOCKER_BUILDKIT=0
 
 echo "build arm64 base image"
-docker build -t woa-linux-base-arm64 - < $dockerfile_base
+docker build -t woa-linux-base-arm64 --build-arg debian_arch=arm64v8 - < $dockerfile_base
 
 echo "build unified image"
 docker build -t $image_name - --build-arg WINE_VERSION=$wine_version < $dockerfile_unified

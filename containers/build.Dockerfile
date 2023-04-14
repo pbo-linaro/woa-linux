@@ -1,4 +1,6 @@
-FROM debian:bullseye
+ARG debian_arch=debian_arch_build_arg_must_be_set
+
+FROM $debian_arch/debian:bullseye
 
 ENV CLANG_VERSION=15
 
