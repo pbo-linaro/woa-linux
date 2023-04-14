@@ -11,15 +11,12 @@ die()
 script_dir=$(readlink -f $(dirname $0))
 build_dir=$script_dir/../build/
 mkdir -p $build_dir
-dockerfile_base=$build_dir/woa-linux-base-arm64.Dockerfile
+dockerfile_base=$script_dir/build_wine.Dockerfile
 dockerfile_unified=$script_dir/unified.Dockerfile
 
 [ $# -eq 2 ] || die "usage: wine_version image_name"
 wine_version=$1; shift
 image_name=$1; shift
-
-cat $script_dir/build.Dockerfile |
-    sed -e "s#FROM debian#FROM arm64v8/debian#" > $dockerfile_base
 
 # deactivate buildx
 export DOCKER_BUILDKIT=0

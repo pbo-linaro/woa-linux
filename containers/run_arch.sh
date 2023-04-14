@@ -22,7 +22,7 @@ esac
 
 script_dir=$(dirname $(readlink -f $0))
 image=woa-linux-$arch
-dockerfile=$script_dir/build.Dockerfile
+dockerfile=$script_dir/build_wine.Dockerfile
 
 # build silently docker container
 build_args="--build-arg debian_arch=$debian_arch -t $image"
