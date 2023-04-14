@@ -7,7 +7,7 @@ default:
     -  docker system prune -a -f
     - ./containers/build_unified_image.sh $WINE_VERSION wine-arm64:$WINE_VERSION
 
-build-one-wine-arm64-docker-image:
+build-one-wine-arm64-image:
   tags: [linux-arm64]
   parallel:
     matrix:
@@ -17,7 +17,7 @@ build-one-wine-arm64-docker-image:
   rules:
      - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
 
-build-and-upload-wine-arm64-docker-image:
+build-and-push-wine-arm64-image:
   tags: [linux-arm64]
   parallel:
     matrix:
