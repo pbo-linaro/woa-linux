@@ -16,7 +16,7 @@ RUN apt purge -y llvm-* clang-* libclang-* libLLVM* && \
 
 ################################################################################
 
-FROM amd64/debian:bullseye AS image
+FROM amd64/debian:bookworm AS image
 
 # get rootfs from previous stage
 COPY --from=rootfs-arm64 / /opt/wine-arm64
@@ -24,10 +24,11 @@ COPY --from=rootfs-arm64 / /opt/wine-arm64
 # we use qemu for emulation
 RUN apt update && apt install -y qemu-user
 # make aarch64 loader accessible from /lib
-RUN ln -s /opt/wine-arm64/lib/ld-linux-aarch64.so.1 /lib/
+RUN mv /opt/wine-arm64/lib/ld-linux-aarch64.so.1 /lib/
+RUN mv /opt/wine-arm64/lib/aarch64-linux-gnu/* /opt/wine-arm64/usr/lib/aarch64-linux-gnu
 # make libraries accessible from (/usr)/lib/aarch64-linux-gnu
 # symlinks from /opt/wine-arm64/*/lib point to it
-RUN ln -s /opt/wine-arm64/lib/aarch64-linux-gnu /lib/
+# /lib and /usr/lib are unified on debian bookworm
 RUN ln -s /opt/wine-arm64/usr/lib/aarch64-linux-gnu /usr/lib/
 
 # create wine-arm64 wrapper
