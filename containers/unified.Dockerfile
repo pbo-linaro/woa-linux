@@ -37,7 +37,7 @@ RUN ln -s /opt/wine-arm64/usr/lib/aarch64-linux-gnu /usr/lib/
 RUN echo '#!/usr/bin/env bash' > /usr/bin/wine-arm64 && \
     echo 'export WINEPREFIX=${WINEPREFIX:-/opt/wine-arm64/wine-prefix}' >> /usr/bin/wine-arm64 && \
     echo 'export WINEDEBUG=${WINEDEBUG:--all}' >> /usr/bin/wine-arm64 && \
-    echo 'export LD_LIBRARY_PATH=/lib/aarch64-linux-gnu:/usr/lib/aarch64-linux-gnu:/opt/wine-arm64/usr/lib' >> /usr/bin/wine-arm64 && \
+    echo 'export LD_LIBRARY_PATH=/usr/lib/aarch64-linux-gnu:/opt/wine-arm64/usr/lib' >> /usr/bin/wine-arm64 && \
     echo 'qemu-aarch64 /opt/wine-arm64/usr/bin/wine "$@"' >> /usr/bin/wine-arm64 && \
     chmod +x /usr/bin/wine-arm64
 
