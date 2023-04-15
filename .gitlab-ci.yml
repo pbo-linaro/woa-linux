@@ -22,10 +22,15 @@ build-and-push-wine-arm64-image:
   parallel:
     matrix:
       - WINE_VERSION: ["8.0", "8.1", "8.2", "8.3", "8.4", "8.5", "8.6"]
+        WINE_LATEST: ["8.6"]
   script:
     - *build_image
     - docker login -u $DOCKERHUB_USERNAME -p $DOCKERHUB_PASSWORD
     - docker tag wine-arm64:$WINE_VERSION pbolinaro/wine-arm64:$WINE_VERSION
     - docker push pbolinaro/wine-arm64:$WINE_VERSION
+    - if [ $WINE_VERSION == $WINE_LATEST ]; then
+        docker tag wine-arm64:$WINE_VERSION pbolinaro/wine-arm64:latest
+        docker push pbolinaro/wine-arm64:latest
+      fi
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
