@@ -28,7 +28,8 @@ build-and-push-wine-arm64-image:
     - docker login -u $DOCKERHUB_USERNAME -p $DOCKERHUB_PASSWORD
     - docker tag wine-arm64:$WINE_VERSION pbolinaro/wine-arm64:$WINE_VERSION
     - docker push pbolinaro/wine-arm64:$WINE_VERSION
-    - if [ $WINE_VERSION == $WINE_LATEST ]; then
+    - |
+      if [ $WINE_VERSION == $WINE_LATEST ]; then
         docker tag wine-arm64:$WINE_VERSION pbolinaro/wine-arm64:latest
         docker push pbolinaro/wine-arm64:latest
       fi
