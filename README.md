@@ -45,7 +45,7 @@ WINE_VERSION=master ./run.sh x64 which wine
 # .../build/wine-master-x64/src/wine
 ```
 
-You can see versions available here: https://github.com/wine-mirror/wine/tags 
+You can see versions available here: https://github.com/wine-mirror/wine/tags
 
 NOTE: wine can be pretty verbose sometimes, when reporting warnings or
 unimplemented functions. To silent it, define WINEDEBUG env var *inside*
@@ -55,10 +55,47 @@ container:
 ./run.sh x64 env WINEDEBUG=-all wine cmd.exe /c "echo hello && exit"
 ```
 
+Unified docker image
+--------------------
+
+Building wine (arm64) is long and requires qemu support for executing container.
+
+Thus, we also provide a way to build a unified x64 image, that contains prebuilt
+wine-arm64, plus a wrapper script to execute it using qemu-aarch64 (distributed
+in x64 image).
+
+This is built thanks to a multi stage dockerfile, first by creating an arm64
+image and copying this rootfs.
+
+Based on debian:bookworm. See containers/unified.Dockerfile for details.
+
+To build and use unified image:
+```
+# ./containers/build_unified_image.sh <wine-version> <image-name>
+$ ./containers/build_unified_image.sh 8.6 wine-arm64
+# a wrapper script named wine-arm64 is available on PATH
+$ docker run -it --rm wine-arm64 which wine-arm64
+/usr/bin/wine-arm64
+$ docker run -it --rm wine-arm64 wine-arm64 cmd.exe /c 'echo hello world'
+hello world
+```
+
+Result image also contains some basic tools (wget, curl, rsync, git, unzip,
+...) preinstalled, for convenience.
+
+We automatically build and publish those images for all wine versions (from 8.0)
+using gitlab CI. Images are available on https://hub.docker.com/r/linaro/wine-arm64.
+
+```
+$ docker run -it --rm linaro/wine-arm64 wine-arm64 --version
+$ docker run -it --rm linaro/wine-arm64:8.5 wine-arm64 --version
+```
+
 Files
 -----
 
-* containers: scripts and dockerfile to create docker container for x64 and arm64
+* containers: scripts and dockerfile to create docker container for x64 and arm64,
+  and unified x64.
 * wine: script to build and run wine
 * get_msvc.sh: download msvc using https://github.com/mstorsjo/msvc-wine
 * run.sh: builds wine, and run a container with it
