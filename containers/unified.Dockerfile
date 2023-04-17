@@ -21,8 +21,6 @@ FROM amd64/debian:bookworm AS image
 # get rootfs from previous stage
 COPY --from=rootfs-arm64 / /opt/wine-arm64
 
-# we use qemu for emulation
-RUN apt update && apt install -y qemu-user
 # make aarch64 loader accessible from /lib
 RUN mv /opt/wine-arm64/lib/ld-linux-aarch64.so.1 /lib/
 RUN mv /opt/wine-arm64/lib/aarch64-linux-gnu/* /opt/wine-arm64/usr/lib/aarch64-linux-gnu
@@ -31,23 +29,41 @@ RUN mv /opt/wine-arm64/lib/aarch64-linux-gnu/* /opt/wine-arm64/usr/lib/aarch64-l
 # /lib and /usr/lib are unified on debian bookworm
 RUN ln -s /opt/wine-arm64/usr/lib/aarch64-linux-gnu /usr/lib/
 
+# we use qemu for emulation (qemu-user segfaults, so use static one)
+RUN apt update && apt install -y qemu-user-static
+
+# Create wrappers for wine binaries.
+# Need to call them using qemu to not rely on binfmt.
+# This is very slow on linux-arm64, as qemu-x64 and qemu-aarch64 stack.
+# So, allow user to bypass this by setting WINE_NO_EMULATOR=1
+RUN cd /opt/wine-arm64/usr/bin &&\
+    for bin in wine wineserver wine-preloader; do\
+        mv $bin $bin.bin &&\
+        echo '#!/usr/bin/env bash' > $bin &&\
+        echo "export LD_LIBRARY_PATH=/usr/lib/aarch64-linux-gnu:/opt/wine-arm64/usr/lib" >> $bin &&\
+        echo 'emulator=qemu-aarch64-static' >> $bin &&\
+        echo '[ "$WINE_NO_EMULATOR" == "1" ] && emulator=' >> $bin &&\ 
+        echo '$emulator'" /opt/wine-arm64/usr/bin/$bin.bin "'"$@"' >> $bin &&\
+        chmod +x $bin;\
+    done
+
 # create wine-arm64 wrapper
-# add all arm64 libraries on LD_LIBRARY_PATH
 # silence winedebug and set default prefix
 RUN echo '#!/usr/bin/env bash' > /usr/bin/wine-arm64 && \
     echo 'export WINEPREFIX=${WINEPREFIX:-/opt/wine-arm64/wine-prefix}' >> /usr/bin/wine-arm64 && \
     echo 'export WINEDEBUG=${WINEDEBUG:--all}' >> /usr/bin/wine-arm64 && \
-    echo 'export LD_LIBRARY_PATH=/usr/lib/aarch64-linux-gnu:/opt/wine-arm64/usr/lib' >> /usr/bin/wine-arm64 && \
-    echo 'qemu-aarch64 /opt/wine-arm64/usr/bin/wine "$@"' >> /usr/bin/wine-arm64 && \
+    echo '/opt/wine-arm64/usr/bin/wine "$@"' >> /usr/bin/wine-arm64 && \
     chmod +x /usr/bin/wine-arm64
 
 RUN apt update && apt install -y procps
 # create wineprefix, and wait for wineserver end, to avoid corrupting prefix
-RUN wine-arm64 wineboot --init && \
+RUN WINE_NO_EMULATOR=1 wine-arm64 cmd /c 'echo init wine prefix' && \
     while pgrep wineserver > /dev/null; do\
         echo "wait for wineserver to finish";\
         sleep 1;\
     done
+
+################################################################################
 
 # add some tools in published image
 RUN apt update && apt install -y \
@@ -67,7 +83,7 @@ RUN apt update && apt install -y \
 RUN cd /tmp && \
     wget -q https://www.nuget.org/api/v2/package/pythonarm64/3.11.3 -O python.zip && \
     unzip -q python.zip &&\
-    wine-arm64 tools/python.exe -c 'print("Hello World from python", file=open("result", "w"))' &&\
+    WINE_NO_EMULATOR=1 wine-arm64 tools/python.exe -c 'print("Hello World from python", file=open("result", "w"))' &&\
     echo "Hello World from python" > expected &&\
     diff --strip-trailing-cr expected result &&\
     rm -rf /tmp/*
