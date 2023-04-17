@@ -30,7 +30,12 @@ RUN mv /opt/wine-arm64/lib/aarch64-linux-gnu/* /opt/wine-arm64/usr/lib/aarch64-l
 RUN ln -s /opt/wine-arm64/usr/lib/aarch64-linux-gnu /usr/lib/
 
 # we use qemu for emulation (qemu-user segfaults, so use static one)
-RUN apt update && apt install -y qemu-user-static
+# get prebuilt version, so we can update it easily later
+RUN apt update && apt install -y wget
+RUN cd /usr/bin &&\
+    QEMU_VERSION=7.2.0-1 &&\
+    wget -q https://github.com/multiarch/qemu-user-static/releases/download/v${QEMU_VERSION}/qemu-aarch64-static &&\
+    chmod +x qemu-aarch64-static
 
 # Create wrappers for wine binaries.
 # Need to call them using qemu to not rely on binfmt.
@@ -42,7 +47,7 @@ RUN cd /opt/wine-arm64/usr/bin &&\
         echo '#!/usr/bin/env bash' > $bin &&\
         echo "export LD_LIBRARY_PATH=/usr/lib/aarch64-linux-gnu:/opt/wine-arm64/usr/lib" >> $bin &&\
         echo 'emulator=qemu-aarch64-static' >> $bin &&\
-        echo '[ "$WINE_NO_EMULATOR" == "1" ] && emulator=' >> $bin &&\ 
+        echo '[ "$WINE_NO_EMULATOR" == "1" ] && emulator=' >> $bin &&\
         echo '$emulator'" /opt/wine-arm64/usr/bin/$bin.bin "'"$@"' >> $bin &&\
         chmod +x $bin;\
     done
@@ -67,7 +72,6 @@ RUN WINE_NO_EMULATOR=1 wine-arm64 cmd /c 'echo init wine prefix' && \
 
 # add some tools in published image
 RUN apt update && apt install -y \
-    wget \
     unzip \
     curl \
     coreutils \
