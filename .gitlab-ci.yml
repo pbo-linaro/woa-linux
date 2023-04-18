@@ -6,7 +6,7 @@ default:
     # cleanup all docker images
     -  docker system prune -a -f
     - ./containers/build_unified_image.sh $WINE_VERSION wine-arm64:$WINE_VERSION
-    - docker run --rm wine-arm64:$WINE_VERSION wine-arm64 cmd.exe /c "check it works"
+    - docker run --rm wine-arm64:$WINE_VERSION wine-arm64 cmd.exe /c "echo check it works"
 
 build-one-wine-arm64-image:
   tags: [linux-arm64]
