@@ -30,6 +30,7 @@ build-and-push-wine-arm64-image:
     - docker push linaro/wine-arm64:$WINE_VERSION
     - |
       if [ $WINE_VERSION == $WINE_LATEST ]; then
+        echo "Push linaro/wine-arm64:$WINE_VERSION as latest"
         docker tag wine-arm64:$WINE_VERSION linaro/wine-arm64:latest
         docker push linaro/wine-arm64:latest
       fi
