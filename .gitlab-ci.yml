@@ -27,12 +27,12 @@ build-and-push-wine-arm64-image:
   script:
     - *build_image
     - docker login -u $DOCKERHUB_USERNAME -p $DOCKERHUB_PASSWORD
-    - docker tag wine-arm64:$WINE_VERSION pbolinaro/wine-arm64:$WINE_VERSION
-    - docker push pbolinaro/wine-arm64:$WINE_VERSION
+    - docker tag wine-arm64:$WINE_VERSION linaro/wine-arm64:$WINE_VERSION
+    - docker push linaro/wine-arm64:$WINE_VERSION
     - |
       if [ $WINE_VERSION == $WINE_LATEST ]; then
-        docker tag wine-arm64:$WINE_VERSION pbolinaro/wine-arm64:latest
-        docker push pbolinaro/wine-arm64:latest
+        docker tag wine-arm64:$WINE_VERSION linaro/wine-arm64:latest
+        docker push linaro/wine-arm64:latest
       fi
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
