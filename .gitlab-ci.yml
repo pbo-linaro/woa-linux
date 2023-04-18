@@ -22,7 +22,7 @@ build-and-push-wine-arm64-image:
   tags: [linux-arm64]
   parallel:
     matrix:
-      - WINE_VERSION: ["8.6", "8.5", "8.4", "8.3", "8.2", "8.1", "8.0"]
+      - WINE_VERSION: ["8.0", "8.1", "8.2", "8.3", "8.4", "8.5", "8.6"]
         WINE_LATEST: ["8.6"]
   script:
     - *build_image
