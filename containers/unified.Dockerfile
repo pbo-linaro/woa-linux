@@ -79,6 +79,7 @@ RUN apt update && apt install -y \
     python3 \
     rsync \
     file \
+    xz-utils \
     ncdu
 
 ################################################################################
