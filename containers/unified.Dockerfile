@@ -23,14 +23,6 @@ ENV WINE_ARM64_ROOT=/opt/wine-arm64
 # get rootfs from previous stage
 COPY --from=rootfs-arm64 / $WINE_ARM64_ROOT/
 
-# make aarch64 loader accessible from /lib
-RUN mv $WINE_ARM64_ROOT/lib/ld-linux-aarch64.so.1 /lib/
-RUN mv $WINE_ARM64_ROOT/lib/aarch64-linux-gnu/* $WINE_ARM64_ROOT/usr/lib/aarch64-linux-gnu
-# make libraries accessible from (/usr)/lib/aarch64-linux-gnu
-# symlinks from /opt/wine-arm64/*/lib point to it
-# /lib and /usr/lib are unified on debian bookworm
-RUN ln -s /opt/wine-arm64/usr/lib/aarch64-linux-gnu /usr/lib/
-
 # we use qemu for emulation (qemu-user segfaults, so use static one)
 # get prebuilt version, so we can update it easily later
 RUN apt update && apt install -y wget
@@ -38,6 +30,21 @@ RUN cd /usr/bin &&\
     QEMU_VERSION=7.2.0-1 &&\
     wget -q https://github.com/multiarch/qemu-user-static/releases/download/v${QEMU_VERSION}/qemu-aarch64-static &&\
     chmod +x qemu-aarch64-static
+
+# unsymlink aarch64 loader
+RUN mv $(readlink -f $WINE_ARM64_ROOT/lib/ld-linux-aarch64.so.1) $WINE_ARM64_ROOT/lib/ld-linux-aarch64.so.1
+# make aarch64 loader accessible from /lib too
+# This is needed to run wine without using qemu (see WINE_NO_EMULATOR)
+RUN cp $WINE_ARM64_ROOT/lib/ld-linux-aarch64.so.1 /lib/
+# merge /lib in /usr/lib
+RUN mv $WINE_ARM64_ROOT/lib/aarch64-linux-gnu/* $WINE_ARM64_ROOT/usr/lib/aarch64-linux-gnu
+
+# Turn symlinks to /lib/aarch64-linux-gnu into relative ones
+RUN cd $WINE_ARM64_ROOT/usr/lib/aarch64-linux-gnu &&\
+    for symlink in $(find -type l -maxdepth 1 | sort); do \
+        dest=$(readlink $symlink | sed -e 's#^/.*aarch64-linux-gnu/##') && \
+        ln -sfv $dest $symlink || exit 1; \
+    done
 
 # Create wrappers for wine binaries.
 # Need to call them using qemu to not rely on binfmt.
@@ -48,8 +55,9 @@ RUN cd $WINE_ARM64_ROOT/usr/bin &&\
         mv $bin $bin.bin &&\
         echo '#!/usr/bin/env bash' > s &&\
         echo 'root=$(readlink -f $(dirname $0)/../../)' >> s &&\
-        echo "export LD_LIBRARY_PATH=$root/usr/lib/aarch64-linux-gnu" >> s &&\
-        echo 'emulator=qemu-aarch64-static' >> s &&\
+        echo 'loader=$root/lib/ld-linux-aarch64.so.1' >> s &&\
+        echo 'export LD_LIBRARY_PATH=$root/usr/lib/aarch64-linux-gnu' >> s &&\
+        echo 'emulator="qemu-aarch64-static -L $loader"' >> s &&\
         echo '[ "$WINE_NO_EMULATOR" == "1" ] && emulator=' >> s &&\
         echo '$emulator $root/usr/bin/'$bin'.bin ''"$@"' >> s &&\
         chmod +x s && mv s $bin || exit 1; \
