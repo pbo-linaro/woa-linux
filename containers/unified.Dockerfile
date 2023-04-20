@@ -100,7 +100,7 @@ RUN cd /tmp && \
 ################################################################################
 
 # squash final image (do not use scratch to force correct architecture)
-FROM amd64/debian:bullseye
+FROM amd64/debian:bookworm
 COPY --from=image / /
 
 CMD bash
