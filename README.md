@@ -104,6 +104,11 @@ docker run -it --rm linaro/wine-arm64 env WINEDEBUG=default wine-arm64 cmd.exe /
 # hello world
 ```
 
+In case you want to avoid running wine-arm64 through qemu-static included in
+image, you can set env variable WINE_NO_EMULATOR=1. This is needed if you run
+natively on linux-arm64 for instance, or if you have binfmt support for aarch64
+already setup on your host.
+
 Files
 -----
 
