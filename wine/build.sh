@@ -54,6 +54,7 @@ build()
         $cc --version
         ./configure CC="$cc" x86_64_CC="$cc" aarch64_CC="$cc" \
             --enable-win64 --without-x --without-freetype --disable-tests \
+            --without-unwind \
             --prefix=/usr
         touch .configured
     fi
