@@ -18,12 +18,14 @@ RUN apt purge -y llvm-* clang-* libclang-* libLLVM* && \
 
 FROM amd64/debian:bookworm AS image
 
+ENV WINE_ARM64_ROOT=/opt/wine-arm64
+
 # get rootfs from previous stage
-COPY --from=rootfs-arm64 / /opt/wine-arm64
+COPY --from=rootfs-arm64 / $WINE_ARM64_ROOT/
 
 # make aarch64 loader accessible from /lib
-RUN mv /opt/wine-arm64/lib/ld-linux-aarch64.so.1 /lib/
-RUN mv /opt/wine-arm64/lib/aarch64-linux-gnu/* /opt/wine-arm64/usr/lib/aarch64-linux-gnu
+RUN mv $WINE_ARM64_ROOT/lib/ld-linux-aarch64.so.1 /lib/
+RUN mv $WINE_ARM64_ROOT/lib/aarch64-linux-gnu/* $WINE_ARM64_ROOT/usr/lib/aarch64-linux-gnu
 # make libraries accessible from (/usr)/lib/aarch64-linux-gnu
 # symlinks from /opt/wine-arm64/*/lib point to it
 # /lib and /usr/lib are unified on debian bookworm
@@ -41,24 +43,26 @@ RUN cd /usr/bin &&\
 # Need to call them using qemu to not rely on binfmt.
 # This is very slow on linux-arm64, as qemu-x64 and qemu-aarch64 stack.
 # So, allow user to bypass this by setting WINE_NO_EMULATOR=1
-RUN cd /opt/wine-arm64/usr/bin &&\
+RUN cd $WINE_ARM64_ROOT/usr/bin &&\
     for bin in wine wineserver wine-preloader; do\
         mv $bin $bin.bin &&\
-        echo '#!/usr/bin/env bash' > $bin &&\
-        echo "export LD_LIBRARY_PATH=/usr/lib/aarch64-linux-gnu:/opt/wine-arm64/usr/lib" >> $bin &&\
-        echo 'emulator=qemu-aarch64-static' >> $bin &&\
-        echo '[ "$WINE_NO_EMULATOR" == "1" ] && emulator=' >> $bin &&\
-        echo '$emulator'" /opt/wine-arm64/usr/bin/$bin.bin "'"$@"' >> $bin &&\
-        chmod +x $bin;\
+        echo '#!/usr/bin/env bash' > s &&\
+        echo 'root=$(readlink -f $(dirname $0)/../../)' >> s &&\
+        echo "export LD_LIBRARY_PATH=$root/usr/lib/aarch64-linux-gnu" >> s &&\
+        echo 'emulator=qemu-aarch64-static' >> s &&\
+        echo '[ "$WINE_NO_EMULATOR" == "1" ] && emulator=' >> s &&\
+        echo '$emulator $root/usr/bin/'$bin'.bin ''"$@"' >> s &&\
+        chmod +x s && mv s $bin || exit 1; \
     done
 
 # create wine-arm64 wrapper
 # silence winedebug and set default prefix
-RUN echo '#!/usr/bin/env bash' > /usr/bin/wine-arm64 && \
-    echo 'export WINEPREFIX=${WINEPREFIX:-/opt/wine-arm64/wine-prefix}' >> /usr/bin/wine-arm64 && \
-    echo 'export WINEDEBUG=${WINEDEBUG:--all}' >> /usr/bin/wine-arm64 && \
-    echo '/opt/wine-arm64/usr/bin/wine "$@"' >> /usr/bin/wine-arm64 && \
-    chmod +x /usr/bin/wine-arm64
+RUN echo '#!/usr/bin/env bash' > w && \
+    echo "wine_root=$WINE_ARM64_ROOT" >> w && \
+    echo 'export WINEPREFIX=${WINEPREFIX:-$wine_root/wine-prefix}' >> w && \
+    echo 'export WINEDEBUG=${WINEDEBUG:--all}' >> w && \
+    echo '$wine_root/usr/bin/wine "$@"' >> w && \
+    chmod +x w && mv w /usr/bin/wine-arm64
 
 RUN apt update && apt install -y procps
 # create wineprefix, and wait for wineserver end, to avoid corrupting prefix
