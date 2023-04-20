@@ -74,7 +74,9 @@ RUN echo '#!/usr/bin/env bash' > w && \
 
 RUN apt update && apt install -y procps
 # create wineprefix, and wait for wineserver end, to avoid corrupting prefix
+# init prefix with WINE_NO_EMULATOR to go faster
 RUN WINE_NO_EMULATOR=1 wine-arm64 cmd /c 'echo init wine prefix' && \
+    wine-arm64 cmd /c 'echo check non emulated works too' && \
     while pgrep wineserver > /dev/null; do\
         echo "wait for wineserver to finish";\
         sleep 1;\
