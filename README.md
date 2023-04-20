@@ -72,12 +72,14 @@ Based on debian:bookworm. See containers/unified.Dockerfile for details.
 To build and use unified image:
 ```
 # ./containers/build_unified_image.sh <wine-version> <image-name>
-$ ./containers/build_unified_image.sh 8.6 wine-arm64
+./containers/build_unified_image.sh 8.6 wine-arm64
+
 # a wrapper script named wine-arm64 is available on PATH
-$ docker run -it --rm wine-arm64 which wine-arm64
-/usr/bin/wine-arm64
-$ docker run -it --rm wine-arm64 wine-arm64 cmd.exe /c 'echo hello world'
-hello world
+docker run -it --rm wine-arm64 which wine-arm64
+# -> /usr/bin/wine-arm64
+
+docker run -it --rm wine-arm64 wine-arm64 cmd.exe /c 'echo hello world'
+# hello world
 ```
 
 Result image also contains some basic tools (wget, curl, rsync, git, unzip,
@@ -87,8 +89,19 @@ We automatically build and publish those images for all wine versions (from 8.0)
 using gitlab CI. Images are available on https://hub.docker.com/r/linaro/wine-arm64.
 
 ```
-$ docker run -it --rm linaro/wine-arm64 wine-arm64 --version
-$ docker run -it --rm linaro/wine-arm64:8.5 wine-arm64 --version
+docker run -it --rm linaro/wine-arm64 wine-arm64 --version
+docker run -it --rm linaro/wine-arm64:8.5 wine-arm64 --version
+```
+
+By default, WINEDEBUG is set to -all, but you can override it. In case of a
+crash, you can set it to 'default' to start investigate what happens.
+
+```
+docker run -it --rm linaro/wine-arm64 env WINEDEBUG=default wine-arm64 cmd.exe /c 'echo hello world'
+# ...
+# 0094:fixme:...
+# ...
+# hello world
 ```
 
 Files
