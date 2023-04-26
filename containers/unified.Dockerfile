@@ -80,7 +80,11 @@ RUN WINE_NO_EMULATOR=1 wine-arm64 cmd /c 'echo init wine prefix' && \
         sleep 1;\
     done
 
-RUN wine-arm64 cmd /c 'echo check emulated wine works too'
+RUN cd /tmp &&\
+    echo 'check emulated wine works too' > expected &&\
+    wine-arm64 cmd /c 'more expected' > result &&\
+    diff expected result &&\
+    rm /tmp/*
 
 ################################################################################
 
