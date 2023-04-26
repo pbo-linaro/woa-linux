@@ -56,7 +56,7 @@ RUN cd $WINE_ARM64_ROOT/usr/bin &&\
         echo '#!/usr/bin/env bash' > s &&\
         echo 'root=$(readlink -f $(dirname $0)/../../)' >> s &&\
         echo 'export LD_LIBRARY_PATH=$root/usr/lib/aarch64-linux-gnu' >> s &&\
-        echo 'emulator="qemu-aarch64-static -L $root"' >> s &&\
+        echo 'emulator="qemu-aarch64-static"' >> s &&\
         echo '[ "$WINE_NO_EMULATOR" == "1" ] && emulator=' >> s &&\
         echo '$emulator $root/usr/bin/'$bin'.bin ''"$@"' >> s &&\
         chmod +x s && mv s $bin || exit 1; \
