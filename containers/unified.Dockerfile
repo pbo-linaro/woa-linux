@@ -98,7 +98,10 @@ RUN apt update && apt install -y \
     rsync \
     file \
     xz-utils \
-    ncdu
+    ncdu \
+    locales-all
+
+ENV LC_ALL=en_US.UTF-8
 
 ################################################################################
 
