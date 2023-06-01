@@ -15,6 +15,7 @@ RUN apt update && apt install -y wget
 RUN apt update && apt install -y git
 RUN apt update && apt install -y ccache
 RUN apt update && apt install -y gdb htop
+RUN apt update && apt install -y strace sudo
 
 # link latest clang as clang
 RUN ln -sf /usr/bin/clang-${CLANG_VERSION} /usr/bin/clang
