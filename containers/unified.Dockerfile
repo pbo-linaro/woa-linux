@@ -101,8 +101,6 @@ RUN apt update && apt install -y \
     ncdu \
     locales-all
 
-ENV LC_ALL=en_US.UTF-8
-
 ################################################################################
 
 # test python arm64 works with wine-arm64
@@ -119,5 +117,7 @@ RUN cd /tmp && \
 # squash final image (do not use scratch to force correct architecture)
 FROM amd64/debian:bookworm
 COPY --from=image / /
+
+ENV LC_ALL=en_US.UTF-8
 
 CMD bash
