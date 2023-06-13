@@ -36,8 +36,6 @@ RUN mv $(readlink -f $WINE_ARM64_ROOT/lib/ld-linux-aarch64.so.1) $WINE_ARM64_ROO
 # make aarch64 loader accessible from /lib too
 # This is needed to run wine without using qemu (see WINE_NO_EMULATOR)
 RUN cp $WINE_ARM64_ROOT/lib/ld-linux-aarch64.so.1 /lib/
-# merge /lib in /usr/lib
-RUN mv $WINE_ARM64_ROOT/lib/aarch64-linux-gnu/* $WINE_ARM64_ROOT/usr/lib/aarch64-linux-gnu
 
 # Turn symlinks to /lib/aarch64-linux-gnu into relative ones
 RUN cd $WINE_ARM64_ROOT/usr/lib/aarch64-linux-gnu &&\
