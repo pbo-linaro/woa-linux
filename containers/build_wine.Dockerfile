@@ -2,7 +2,7 @@ ARG debian_arch=debian_arch_build_arg_must_be_set
 
 FROM $debian_arch/debian:bookworm
 
-ENV CLANG_VERSION=15
+ENV CLANG_VERSION=16
 
 RUN apt update && apt install -y wget ca-certificates gpg
 RUN echo "deb http://apt.llvm.org/bookworm/ llvm-toolchain-bookworm-${CLANG_VERSION} main" >> /etc/apt/sources.list
