@@ -1,11 +1,11 @@
 ARG debian_arch=debian_arch_build_arg_must_be_set
 
-FROM $debian_arch/debian:bullseye
+FROM $debian_arch/debian:bookworm
 
 ENV CLANG_VERSION=15
 
 RUN apt update && apt install -y wget ca-certificates gpg
-RUN echo "deb http://apt.llvm.org/bullseye/ llvm-toolchain-bullseye-${CLANG_VERSION} main" >> /etc/apt/sources.list
+RUN echo "deb http://apt.llvm.org/bookworm/ llvm-toolchain-bookworm-${CLANG_VERSION} main" >> /etc/apt/sources.list
 RUN wget -O - https://apt.llvm.org/llvm-snapshot.gpg.key | apt-key add -
 
 # needs make, clang, dlltool (from llvm) and lld
