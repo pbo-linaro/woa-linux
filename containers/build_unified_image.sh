@@ -18,9 +18,6 @@ dockerfile_unified=$script_dir/unified.Dockerfile
 wine_version=$1; shift
 image_name=$1; shift
 
-# deactivate buildx
-export DOCKER_BUILDKIT=0
-
 echo "build arm64 base image"
 docker build -t woa-linux-base-arm64 --build-arg debian_arch=arm64v8 - < $dockerfile_base
 
