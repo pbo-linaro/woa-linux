@@ -13,6 +13,7 @@ die()
 src_dir=$1; shift
 wine_version=$1; shift
 script_dir=$(dirname $(readlink -f $0))
+patch_dir=$script_dir/patches
 
 checkout()
 {
@@ -34,7 +35,10 @@ checkout()
     # patch specific versions
     if [ $wine_version == wine-8.10 ]; then
         # https://bugs.winehq.org/show_bug.cgi?id=55051
-        git am $script_dir/patches/wine-8.10/*
+        for patch in $patch_dir/wine-8.10/*; do
+            echo "Apply $patch"
+            patch -p1 < $patch
+        done
     fi
 
     popd
