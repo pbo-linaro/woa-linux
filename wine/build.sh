@@ -12,6 +12,7 @@ die()
 
 src_dir=$1; shift
 wine_version=$1; shift
+script_dir=$(dirname $(readlink -f $0))
 
 checkout()
 {
@@ -27,6 +28,16 @@ checkout()
     echo "clone wine at version $wine_version"
     git clone https://github.com/wine-mirror/wine \
         --depth 1 --single-branch --branch $wine_version $src_dir
+
+    pushd $src_dir
+
+    # patch specific versions
+    if [ $wine_version == wine-8.10 ]; then
+        # https://bugs.winehq.org/show_bug.cgi?id=55051
+        git am $script_dir/patches/wine-8.10/*
+    fi
+
+    popd
 }
 
 compiler_config()
@@ -51,15 +62,8 @@ build()
         compiler_config > .compiler_config
 
         local cc="ccache clang"
-        # on arm64, do not use register x18 (ignored on x64)
-        # this was broken with wine 8.10 with this commit:
-        # https://github.com/wine-mirror/wine/commit/56cfbf6b860b46768eeae60eef7dfe0a988c4df3
-        # More links:
-        # https://bugs.winehq.org/show_bug.cgi?id=38780
-        # https://github.com/wine-mirror/wine/commit/7f088b0b1387a3b54c438b839046afadf7948ef5
-        local cflags="-ffixed-x18 -Wno-unused-command-line-argument"
         $cc --version
-        ./configure CFLAGS="$cflags" CC="$cc" x86_64_CC="$cc" aarch64_CC="$cc" \
+        ./configure CC="$cc" x86_64_CC="$cc" aarch64_CC="$cc" \
             --enable-win64 --without-x --without-freetype --disable-tests \
             --without-unwind \
             --prefix=/usr
