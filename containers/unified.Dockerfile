@@ -27,6 +27,7 @@ COPY --from=rootfs-arm64 / $WINE_ARM64_ROOT/
 # get prebuilt version, so we can update it easily later
 RUN apt update && apt install -y wget lynx binutils
 RUN cd /tmp && \
+    mkdir qemu && cd qemu && \
     QEMU_VERSION=7.2 &&\
     wget -q $(lynx -listonly -dump -nonumbers http://ftp.debian.org/debian/pool/main/q/qemu/ | \
     grep qemu-user-static_${QEMU_VERSION}.*amd64.deb | tail -n 1) && \
