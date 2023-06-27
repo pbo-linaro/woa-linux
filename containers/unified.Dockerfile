@@ -23,13 +23,18 @@ ENV WINE_ARM64_ROOT=/opt/wine-arm64
 # get rootfs from previous stage
 COPY --from=rootfs-arm64 / $WINE_ARM64_ROOT/
 
-# we use qemu for emulation (qemu-user segfaults, so use static one)
+# we use qemu for emulation
 # get prebuilt version, so we can update it easily later
-RUN apt update && apt install -y wget
-RUN cd /usr/bin &&\
-    QEMU_VERSION=7.2.0-1 &&\
-    wget -q https://github.com/multiarch/qemu-user-static/releases/download/v${QEMU_VERSION}/qemu-aarch64-static &&\
-    chmod +x qemu-aarch64-static
+RUN apt update && apt install -y wget lynx binutils
+RUN cd /tmp && \
+    QEMU_VERSION=7.2 &&\
+    wget -q $(lynx -listonly -dump -nonumbers http://ftp.debian.org/debian/pool/main/q/qemu/ | \
+    grep qemu-user-static_${QEMU_VERSION}.*amd64.deb | tail -n 1) && \
+    ar x *.deb && \
+    tar xf data.tar.xz && \
+    mv usr/bin/qemu-aarch64-static /usr/bin && \
+    qemu-aarch64-static --version && \
+    rm -rf /tmp/*
 
 # unsymlink aarch64 loader
 RUN mv $(readlink -f $WINE_ARM64_ROOT/lib/ld-linux-aarch64.so.1) $WINE_ARM64_ROOT/lib/ld-linux-aarch64.so.1
