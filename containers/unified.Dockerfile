@@ -3,8 +3,8 @@ FROM woa-linux-base-arm64 AS rootfs-arm64
 ARG WINE_VERSION=WINE_VERSION_must_be_set
 
 # build wine-arm64 and install it
-RUN cd /tmp && git clone https://gitlab.com/Linaro/windowsonarm/woa-linux && \
-    cd woa-linux && \
+COPY / /tmp/wine/
+RUN cd /tmp &&\
     CCACHE_DISABLE=1 ./wine/build.sh /tmp/wine-${WINE_VERSION} ${WINE_VERSION} && \
     cd /tmp/wine-${WINE_VERSION} && \
     make -j$(nproc) install && \

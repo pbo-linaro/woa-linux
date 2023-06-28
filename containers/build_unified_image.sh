@@ -10,6 +10,7 @@ die()
 
 script_dir=$(readlink -f $(dirname $0))
 build_dir=$script_dir/../build/
+wine_dir=$script_dir/../wine/
 mkdir -p $build_dir
 dockerfile_base=$script_dir/build_wine.Dockerfile
 dockerfile_unified=$script_dir/unified.Dockerfile
@@ -22,4 +23,4 @@ echo "build arm64 base image"
 docker build -t woa-linux-base-arm64 --build-arg debian_arch=arm64v8 - < $dockerfile_base
 
 echo "build unified image"
-docker build -t $image_name - --build-arg WINE_VERSION=$wine_version < $dockerfile_unified
+docker build -t $image_name --build-arg WINE_VERSION=$wine_version $wine_dir -f $dockerfile_unified
