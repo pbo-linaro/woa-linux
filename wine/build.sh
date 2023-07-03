@@ -32,8 +32,6 @@ checkout()
 
     pushd $src_dir
 
-    echo "---------------------------------------------"
-
     # patch specific versions
     if [ $wine_version == wine-8.10 ]; then
         # https://bugs.winehq.org/show_bug.cgi?id=55051
@@ -43,20 +41,14 @@ checkout()
         done
     fi
 
-    echo "---------------------------------------------"
-
-    # From wine-8.11,
-    # https://gitlab.winehq.org/wine/wine/-/commit/ac1761d1dae8bf114a05e28ed6886deba6c2c860
-    # This commit compiles wine-preloader as PIE, which segfaults in QEMU
-    # Thus, we disable preloader completely.
-    echo "Disable wine preloader"
-    sed -e 's/use_preloader = TRUE/use_preloader = FALSE/' -i dlls/ntdll/unix/loader.c
-
-    echo "---------------------------------------------"
-
-    git diff
-
-    echo "---------------------------------------------"
+    if [ $wine_version == wine-8.11 ]; then
+        # https://gitlab.winehq.org/wine/wine/-/commit/ac1761d1dae8bf114a05e28ed6886deba6c2c860
+        # This commit compiles wine-preloader as PIE, which segfaults in QEMU
+        # Thus, revert this commit
+        patch=$patch_dir/wine-8.11/*
+        echo "Reverse $patch"
+        patch -p1 -R < $patch
+    fi
 
     popd
 }
