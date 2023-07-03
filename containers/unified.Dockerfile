@@ -18,7 +18,6 @@ RUN apt purge -y llvm-* clang-* libclang-* libLLVM* && \
 
 FROM amd64/debian:bookworm AS image
 
-ARG WINE_VERSION=WINE_VERSION_must_be_set
 ENV WINE_ARM64_ROOT=/opt/wine-arm64
 
 # get rootfs from previous stage
@@ -29,7 +28,7 @@ COPY --from=rootfs-arm64 / $WINE_ARM64_ROOT/
 RUN apt update && apt install -y wget lynx binutils
 RUN cd /tmp && \
     mkdir qemu && cd qemu && \
-    QEMU_VERSION=8 &&\
+    QEMU_VERSION=7.2 &&\
     wget -q $(lynx -listonly -dump -nonumbers http://ftp.debian.org/debian/pool/main/q/qemu/ | \
     grep qemu-user-static_${QEMU_VERSION}.*amd64.deb | tail -n 1) && \
     ar x *.deb && \
@@ -85,25 +84,9 @@ RUN WINE_NO_EMULATOR=1 wine-arm64 cmd /c 'echo init wine prefix' && \
         sleep 1;\
     done
 
-# QEMU 8.0 implements execveat using host execveat
-# https://gitlab.com/qemu-project/qemu/-/commit/55bbe4d5ee52e77951dda62b08e37cd0dd8ddb5b
-#
-# One consequence is that if host QEMU is used (x86_64 binfmt) and is less than
-# this version, no exec can be done using qemu-aarch64 in container (it fails).
-# Indeed, the qemu-aarch64 (from this container) expects its kernel
-# (or binfmt qemu) to implement this syscall, and exec fails with "Function not
-# implemented" error message.
-# In this case, wine reports an error: "wine: could not exec the wine loader".
-# Thus, we can't use a test that calls execve, and that's why we only compare
-# wine versions. QEMU is still used to run wine.bin, but not further.
-#
-# An example command that fails too (/bin/echo: Function not implemented) is:
-# RUN LD_LIBRARY_PATH=$WINE_ARM64_ROOT/usr/lib/aarch64-linux-gnu \
-#     qemu-aarch64-static $WINE_ARM64_ROOT/usr/bin/bash -c '/bin/echo'
 RUN cd /tmp &&\
-    echo 'check emulated wine works too' &&\
-    echo "wine-${WINE_VERSION}" > expected &&\
-    wine-arm64 --version > result &&\
+    echo 'check emulated wine works too' > expected &&\
+    wine-arm64 cmd /c 'more expected' > result &&\
     diff expected result &&\
     rm /tmp/*
 
