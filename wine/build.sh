@@ -41,7 +41,8 @@ checkout()
         done
     fi
 
-    if [ $wine_version == wine-8.11 ]; then
+    if [ $wine_version == wine-8.11 ] ||
+       [ $wine_version == wine-8.12 ]; then
         # https://gitlab.winehq.org/wine/wine/-/commit/ac1761d1dae8bf114a05e28ed6886deba6c2c860
         # This commit compiles wine-preloader as PIE, which segfaults in QEMU
         # Thus, revert this commit
@@ -49,6 +50,10 @@ checkout()
         echo "Reverse $patch"
         patch -p1 -R < $patch
     fi
+
+    echo ----------------------------------------
+    git diff
+    echo ----------------------------------------
 
     popd
 }
