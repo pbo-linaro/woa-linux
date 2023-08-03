@@ -24,17 +24,17 @@ script_dir=$(dirname $(readlink -f $0))
 image=woa-linux-$arch
 dockerfile=$script_dir/build_wine.Dockerfile
 
-# build silently docker container
+# build silently container
 build_args="--build-arg debian_arch=$debian_arch -t $image"
 ret=0
-timeout 1 docker build $build_args - < $dockerfile >& /dev/null || ret=$?
+timeout 1 podman build $build_args - < $dockerfile >& /dev/null || ret=$?
 if [ $ret -ne 0 ]; then
-    docker build $build_args - < $dockerfile
+    podman build $build_args - < $dockerfile
 fi
 
 # run container
 all_id=$(id -G | tr ' ' '\n' | sed -e 's/^/--group-add /g' | tr '\n' ' ')
-docker run \
+podman run \
     -it \
     --rm=true \
     -w "$(pwd)" \

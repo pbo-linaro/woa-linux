@@ -62,7 +62,7 @@ Building wine (arm64) is long and requires qemu support for executing container.
 
 Thus, we also provide a way to build a unified x64 image, that contains prebuilt
 wine-arm64, plus a wrapper script to execute it using qemu-aarch64 (distributed
-in x64 image).
+in x64 image). Build is using podman, that should be installed.
 
 This is built thanks to a multi stage dockerfile, first by creating an arm64
 image and copying this rootfs.
@@ -112,7 +112,7 @@ already setup on your host.
 Files
 -----
 
-* containers: scripts and dockerfile to create docker container for x64 and arm64,
+* containers: scripts and dockerfile to create containers for x64 and arm64,
   and unified x64.
 * wine: script to build and run wine
 * get_msvc.sh: download msvc using https://github.com/mstorsjo/msvc-wine

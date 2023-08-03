@@ -3,8 +3,8 @@ default:
         - linux-arm64
 
 .build_image: &build_image
-    # cleanup all docker images
-    -  docker system prune -a -f
+    # cleanup all images
+    -  podman system prune -a -f
     - ./containers/build_unified_image.sh $WINE_VERSION wine-arm64:$WINE_VERSION
 
 build-one-wine-arm64-image:
@@ -25,14 +25,14 @@ build-and-push-wine-arm64-image:
         WINE_LATEST: ["8.13"]
   script:
     - *build_image
-    - docker login -u $DOCKERHUB_USERNAME -p $DOCKERHUB_PASSWORD
-    - docker tag wine-arm64:$WINE_VERSION linaro/wine-arm64:$WINE_VERSION
-    - docker push linaro/wine-arm64:$WINE_VERSION
+    - podman login docker.io -u $DOCKERHUB_USERNAME -p $DOCKERHUB_PASSWORD
+    - podman tag wine-arm64:$WINE_VERSION docker.io/linaro/wine-arm64:$WINE_VERSION
+    - podman push docker.io/linaro/wine-arm64:$WINE_VERSION
     - |
       if [ $WINE_VERSION == $WINE_LATEST ]; then
         echo "Push linaro/wine-arm64:$WINE_VERSION as latest"
-        docker tag wine-arm64:$WINE_VERSION linaro/wine-arm64:latest
-        docker push linaro/wine-arm64:latest
+        podman tag wine-arm64:$WINE_VERSION docker.io/linaro/wine-arm64:latest
+        podman push docker.io/linaro/wine-arm64:latest
       fi
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
