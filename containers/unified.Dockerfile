@@ -25,14 +25,10 @@ COPY --from=rootfs-arm64 / $WINE_ARM64_ROOT/
 
 # we use qemu for emulation
 # get prebuilt version, so we can update it easily later
-# qemu 8 can be used from 8.0.4 or 8.1.0, because they implement this
-# https://gitlab.com/qemu-project/qemu/-/commit/7a8d9f3a0e882df50681e40f09c29cfb4966ea2d
-# solving issue with qemu 7.2.X.
-# At this time, debian has qemu 8.1.0-rc2.
 RUN apt update && apt install -y wget lynx binutils
 RUN cd /tmp && \
     mkdir qemu && cd qemu && \
-    QEMU_VERSION=8 &&\
+    QEMU_VERSION=7.2 &&\
     wget -q $(lynx -listonly -dump -nonumbers http://ftp.debian.org/debian/pool/main/q/qemu/ | \
     grep qemu-user-static_${QEMU_VERSION}.*amd64.deb | tail -n 1) && \
     ar x *.deb && \
