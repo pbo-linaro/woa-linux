@@ -33,7 +33,6 @@ if [ $ret -ne 0 ]; then
 fi
 
 # run container
-all_id=$(id -G | tr ' ' '\n' | sed -e 's/^/--group-add /g' | tr '\n' ' ')
 podman run \
     -it \
     --rm=true \
@@ -42,10 +41,4 @@ podman run \
     -e HOME=$HOME \
     -v $HOME:$HOME \
     -v "$(pwd):$(pwd)" \
-    -v /etc/localtime:/etc/localtime:ro \
-    -v /etc/passwd:/etc/passwd:ro \
-    -v /etc/group:/etc/group:ro \
-    -v /etc/shadow:/etc/shadow:ro \
-    -u $UID:"$(id -g)" \
-    $all_id \
     $image "$@"
