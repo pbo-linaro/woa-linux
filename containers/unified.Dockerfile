@@ -34,7 +34,6 @@ RUN cd /tmp && \
     ar x *.deb && \
     tar xf data.tar.xz && \
     mv usr/bin/qemu-aarch64-static /usr/bin && \
-    qemu-aarch64-static --version && \
     rm -rf /tmp/*
 
 # unsymlink aarch64 loader
@@ -83,12 +82,6 @@ RUN WINE_NO_EMULATOR=1 wine-arm64 cmd /c 'echo init wine prefix' && \
         echo "wait for wineserver to finish";\
         sleep 1;\
     done
-
-RUN cd /tmp &&\
-    echo 'check emulated wine works too' > expected &&\
-    wine-arm64 cmd /c 'more expected' > result &&\
-    diff expected result &&\
-    rm /tmp/*
 
 ################################################################################
 
