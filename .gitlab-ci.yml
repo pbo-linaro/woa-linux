@@ -1,32 +1,49 @@
-default:
-    tags:
-        - linux-arm64
+stages:
+  - build-images
+  - test-images
+  - publish-images
 
-.build_image: &build_image
-    # cleanup all images
-    -  podman system prune -a -f
-    - ./containers/build_unified_image.sh $WINE_VERSION wine-arm64:$WINE_VERSION
-
-build-one-wine-arm64-image:
-  tags: [linux-arm64]
-  parallel:
-    matrix:
-      - WINE_VERSION: ["8.0"]
-  script:
-    - *build_image
-  rules:
-     - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-
-build-and-push-wine-arm64-image:
-  tags: [linux-arm64]
+.wine-versions:
   parallel:
     matrix:
       - WINE_VERSION: ["8.0", "8.1", "8.2", "8.3", "8.4", "8.5", "8.6", "8.7", "8.8", "8.9", "8.10", "8.11", "8.12", "8.13", "8.14"]
         WINE_LATEST: ["8.14"]
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+build-wine-arm64-image:
+  # build on our self-hosted runners
+  tags: [linux-arm64]
+  extends: .wine-versions
+  stage: build-images
   script:
-    - *build_image
+    # cleanup all images
+    -  podman system prune -a -f
+    - ./containers/build_unified_image.sh $WINE_VERSION wine-arm64:$WINE_VERSION
     - podman login docker.io -u $DOCKERHUB_USERNAME -p $DOCKERHUB_PASSWORD
-    - podman tag wine-arm64:$WINE_VERSION docker.io/linaro/wine-arm64:$WINE_VERSION
+    - podman tag wine-arm64:$WINE_VERSION docker.io/linaro/wine-arm64:$WINE_VERSION.test
+    - podman push docker.io/linaro/wine-arm64:$WINE_VERSION.test
+
+test-wine-arm64-image:
+  extends: .wine-versions
+  stage: test-images
+  image: mgoltzsche/podman
+  script:
+    - |
+      podman run --rm docker.io/linaro/wine-arm64:$WINE_VERSION.test bash -c '
+      git clone https://gitlab.com/Linaro/windowsonarm/woa-linux-examples &&
+      cd woa-linux-examples &&
+      bash job-llvm-mingw-windows-arm64-hello-world.sh
+      '
+
+publish-wine-arm64-image:
+  extends: .wine-versions
+  image: mgoltzsche/podman
+  stage: publish-images
+  script:
+    - podman login docker.io -u $DOCKERHUB_USERNAME -p $DOCKERHUB_PASSWORD
+    - podman pull docker.io/linaro/wine-arm64:$WINE_VERSION.test
+    - podman tag docker.io/linaro/wine-arm64:$WINE_VERSION.test docker.io/linaro/wine-arm64:$WINE_VERSION
     - podman push docker.io/linaro/wine-arm64:$WINE_VERSION
     - |
       if [ $WINE_VERSION == $WINE_LATEST ]; then
@@ -34,5 +51,3 @@ build-and-push-wine-arm64-image:
         podman tag wine-arm64:$WINE_VERSION docker.io/linaro/wine-arm64:latest
         podman push docker.io/linaro/wine-arm64:latest
       fi
-  rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
