@@ -45,7 +45,8 @@ checkout()
        [ $wine_version == wine-8.12 ] ||
        [ $wine_version == wine-8.13 ] ||
        [ $wine_version == wine-8.14 ] ||
-       [ $wine_version == wine-8.15 ]
+       [ $wine_version == wine-8.15 ] ||
+       [ $wine_version == wine-8.16 ]
     then
         # https://gitlab.winehq.org/wine/wine/-/commit/ac1761d1dae8bf114a05e28ed6886deba6c2c860
         # This commit compiles wine-preloader as PIE, which segfaults in QEMU
