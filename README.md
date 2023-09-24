@@ -109,6 +109,12 @@ image, you can set env variable WINE_NO_EMULATOR=1. This is needed if you run
 natively on linux-arm64 for instance, or if you have binfmt support for aarch64
 already setup on your host.
 
+To run graphical programs (headless), you can use xvfb-run:
+
+```
+docker run -it --rm linaro/wine-arm64 xvfb-run wine-arm64 gui_program.exe
+```
+
 Files
 -----
 

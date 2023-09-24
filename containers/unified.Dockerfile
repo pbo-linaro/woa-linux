@@ -96,7 +96,8 @@ RUN apt update && apt install -y \
     file \
     xz-utils \
     ncdu \
-    locales-all
+    locales-all \
+    xvfb
 
 ################################################################################
 
