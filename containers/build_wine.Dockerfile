@@ -28,4 +28,9 @@ RUN apt update && apt install -y python3 msitools python3-simplejson python3-six
 
 # wine dependencies: https://wiki.winehq.org/Building_Wine
 RUN apt update && apt install -y flex bison \
-    libkrb5-dev libgnutls28-dev
+    libkrb5-dev libgnutls28-dev \
+    libfreetype-dev \
+    libx11-dev libxcomposite-dev libxcursor-dev libxfixes-dev libxi-dev \
+    libxrandr-dev libxrender-dev libxext-dev
+# fix freetype2 path
+RUN mv /usr/include/freetype2/* /usr/include/

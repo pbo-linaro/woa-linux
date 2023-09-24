@@ -66,7 +66,7 @@ checkout()
     fi
 
     echo ----------------------------------------
-    git diff
+    git --no-pager diff
     echo ----------------------------------------
 
     popd
@@ -96,7 +96,7 @@ build()
         local cc="ccache clang"
         $cc --version
         ./configure CC="$cc" x86_64_CC="$cc" aarch64_CC="$cc" \
-            --enable-win64 --without-x --without-freetype --disable-tests \
+            --enable-win64 --disable-tests \
             --without-unwind \
             --prefix=/usr
         touch .configured
