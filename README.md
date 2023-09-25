@@ -83,6 +83,14 @@ docker run -it --init --rm linaro/wine-arm64 xvfb-run wine-arm64 gui_program.exe
 # Note: --init is needed or xvfb-run hangs
 ```
 
+## Graphical programs
+
+To run graphical programs on your host, you need to set `DISPLAY` and mount `/tmp/.X11-unix`:
+
+```
+docker run -it --rm -e DISPLAY=$DISPLAY -v /tmp/.X11-unix:/tmp/.X11-unix linaro/wine-arm64 wine-arm64 gui_program.exe
+```
+
 # Build and run wine manually
 
 Instead of building a unified docker image, it's also possible to build
