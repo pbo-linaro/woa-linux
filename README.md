@@ -12,8 +12,10 @@ emulated thanks to `qemu-user`. This will be slow, but it works!
 
 # Prerequisites
 
-You are expected to have `podman` (instead of `docker`), and `qemu-user-static`
-package installed on your system.
+To run prebuilt images, you only need `docker` (or `podman`).
+
+To build any image, you need to have `podman` (instead of `docker`), and
+`qemu-user-static` package installed on your system.
 
 # Unified docker image
 
