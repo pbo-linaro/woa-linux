@@ -55,7 +55,8 @@ checkout()
         patch -p1 -R < $patch
     fi
 
-    if [ $wine_version == wine-8.16 ]
+    if [ $wine_version == wine-8.16 ] ||
+       [ $wine_version == wine-8.17 ]
     then
         # https://gitlab.winehq.org/wine/wine/-/commit/ac1761d1dae8bf114a05e28ed6886deba6c2c860
         # https://gitlab.winehq.org/wine/wine/-/commit/81f7329f4c5cefb2be4e0badcb52bb9019b5485d
