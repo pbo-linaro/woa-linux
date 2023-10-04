@@ -18,7 +18,7 @@ build-wine-arm64-image:
   stage: build-images
   script:
     # cleanup all images
-    -  podman system prune -a -f
+    - podman rmi --all -f
     - ./containers/build_unified_image.sh $WINE_VERSION wine-arm64:$WINE_VERSION
     - podman login docker.io -u $DOCKERHUB_USERNAME -p $DOCKERHUB_PASSWORD
     - podman tag wine-arm64:$WINE_VERSION docker.io/linaro/wine-arm64:$WINE_VERSION.test
