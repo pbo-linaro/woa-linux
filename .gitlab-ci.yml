@@ -35,6 +35,12 @@ test-wine-arm64-image:
       cd woa-linux-examples &&
       bash job-llvm-mingw-windows-arm64-hello-world.sh
       '
+    - |
+      podman run --rm --init docker.io/linaro/wine-arm64:$WINE_VERSION.test xvfb-run bash -c '
+      git clone https://gitlab.com/Linaro/windowsonarm/woa-linux-examples &&
+      cd woa-linux-examples &&
+      bash job-llvm-mingw-windows-arm64-hello-world-gui.sh
+      '
 
 publish-wine-arm64-image:
   extends: .wine-versions
