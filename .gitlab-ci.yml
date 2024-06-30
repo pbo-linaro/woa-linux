@@ -6,8 +6,8 @@ stages:
 .wine-versions:
   parallel:
     matrix:
-      - WINE_VERSION: ["9.0", "9.1", "9.2", "9.3", "9.4", "9.5", "9.6", "9.7", "9.8", "9.9", "9.10", "9.11"]
-        WINE_LATEST: ["9.11"]
+      - WINE_VERSION: ["9.0", "9.1", "9.2", "9.3", "9.4", "9.5", "9.6", "9.7", "9.8", "9.9", "9.10", "9.11", "9.12"]
+        WINE_LATEST: ["9.12"]
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
