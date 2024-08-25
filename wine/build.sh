@@ -76,7 +76,8 @@ checkout()
        [ $wine_version == wine-9.12 ] ||
        [ $wine_version == wine-9.13 ] ||
        [ $wine_version == wine-9.14 ] ||
-       [ $wine_version == wine-9.15 ]
+       [ $wine_version == wine-9.15 ] ||
+       [ $wine_version == wine-9.16 ]
     then
         # https://gitlab.winehq.org/wine/wine/-/commit/ac1761d1dae8bf114a05e28ed6886deba6c2c860
         # https://gitlab.winehq.org/wine/wine/-/commit/81f7329f4c5cefb2be4e0badcb52bb9019b5485d
