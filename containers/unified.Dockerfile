@@ -28,12 +28,12 @@ COPY --from=rootfs-arm64 / $WINE_ARM64_ROOT/
 RUN apt update && apt install -y wget lynx binutils
 RUN cd /tmp && \
     mkdir qemu && cd qemu && \
-    QEMU_VERSION=9.0 &&\
+    QEMU_VERSION=9.1 &&\
     wget -q $(lynx -listonly -dump -nonumbers http://ftp.debian.org/debian/pool/main/q/qemu/ | \
-    grep qemu-user-static_${QEMU_VERSION}.*amd64.deb | tail -n 1) && \
+    grep qemu-user_${QEMU_VERSION}.*amd64.deb | tail -n 1) && \
     ar x *.deb && \
     tar xf data.tar.xz && \
-    mv usr/bin/qemu-aarch64-static /usr/bin && \
+    mv usr/bin/qemu-aarch64 /usr/bin && \
     rm -rf /tmp/*
 
 # unsymlink aarch64 loader
@@ -59,7 +59,7 @@ RUN cd $WINE_ARM64_ROOT/usr/bin &&\
         echo '#!/usr/bin/env bash' > s &&\
         echo 'root=$(readlink -f $(dirname $0)/../../)' >> s &&\
         echo 'export LD_LIBRARY_PATH=$root/usr/lib/aarch64-linux-gnu' >> s &&\
-        echo 'emulator="qemu-aarch64-static"' >> s &&\
+        echo 'emulator="qemu-aarch64"' >> s &&\
         echo '[ "$WINE_NO_EMULATOR" == "1" ] && emulator=' >> s &&\
         echo '$emulator $root/usr/bin/'$bin'.bin ''"$@"' >> s &&\
         chmod +x s && mv s $bin || exit 1; \
