@@ -41,53 +41,6 @@ checkout()
         done
     fi
 
-    if [ $wine_version == wine-8.11 ] ||
-       [ $wine_version == wine-8.12 ] ||
-       [ $wine_version == wine-8.13 ] ||
-       [ $wine_version == wine-8.14 ] ||
-       [ $wine_version == wine-8.15 ]
-    then
-        # https://gitlab.winehq.org/wine/wine/-/commit/ac1761d1dae8bf114a05e28ed6886deba6c2c860
-        # This commit compiles wine-preloader as PIE, which segfaults in QEMU
-        # Thus, revert this commit
-        patch=$patch_dir/wine-8.11/*
-        echo "Reverse $patch"
-        patch -p1 -R < $patch
-    fi
-
-    if [ $wine_version == wine-8.16 ] ||
-       [ $wine_version == wine-8.17 ] ||
-       [ $wine_version == wine-8.18 ] ||
-       [ $wine_version == wine-8.19 ] ||
-       [ $wine_version == wine-8.20 ] ||
-       [ $wine_version == wine-8.21 ] ||
-       [ $wine_version == wine-9.0 ] ||
-       [ $wine_version == wine-9.1 ] ||
-       [ $wine_version == wine-9.2 ] ||
-       [ $wine_version == wine-9.3 ] ||
-       [ $wine_version == wine-9.4 ] ||
-       [ $wine_version == wine-9.5 ] ||
-       [ $wine_version == wine-9.6 ] ||
-       [ $wine_version == wine-9.7 ] ||
-       [ $wine_version == wine-9.8 ] ||
-       [ $wine_version == wine-9.9 ] ||
-       [ $wine_version == wine-9.10 ] ||
-       [ $wine_version == wine-9.11 ] ||
-       [ $wine_version == wine-9.12 ] ||
-       [ $wine_version == wine-9.13 ] ||
-       [ $wine_version == wine-9.14 ] ||
-       [ $wine_version == wine-9.15 ] ||
-       [ $wine_version == wine-9.16 ] ||
-       [ $wine_version == wine-9.17 ]
-    then
-        # https://gitlab.winehq.org/wine/wine/-/commit/ac1761d1dae8bf114a05e28ed6886deba6c2c860
-        # https://gitlab.winehq.org/wine/wine/-/commit/81f7329f4c5cefb2be4e0badcb52bb9019b5485d
-        # same wine-preloader PIE stuff, plus another commit
-        patch=$patch_dir/wine-8.16/*
-        echo "Reverse $patch"
-        patch -p1 -R < $patch
-    fi
-
     echo ----------------------------------------
     git --no-pager diff
     echo ----------------------------------------
