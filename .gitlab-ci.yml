@@ -10,6 +10,7 @@ stages:
         WINE_LATEST: ["9.19"]
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  retry: 2
 
 build-wine-arm64-image:
   # build on our self-hosted runners
