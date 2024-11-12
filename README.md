@@ -51,8 +51,8 @@ We automatically build and publish those images for all wine versions (from 8.0)
 using gitlab CI. Images are available on https://hub.docker.com/r/linaro/wine-arm64.
 
 ```
-docker run -it --rm linaro/wine-arm64 wine-arm64 --version
-docker run -it --rm linaro/wine-arm64:8.5 wine-arm64 --version
+docker run -it --rm docker.io/linaro/wine-arm64 wine-arm64 --version
+docker run -it --rm docker.io/linaro/wine-arm64:8.5 wine-arm64 --version
 ```
 
 ## Show wine debug
@@ -61,7 +61,7 @@ By default, `WINEDEBUG` is set to -all, but you can override it. In case of a
 crash, you can set it to 'default' to start investigate what happens.
 
 ```
-docker run -it --rm linaro/wine-arm64 env WINEDEBUG=default wine-arm64 cmd.exe /c 'echo hello world'
+docker run -it --rm docker.io/linaro/wine-arm64 env WINEDEBUG=default wine-arm64 cmd.exe /c 'echo hello world'
 # ...
 # 0094:fixme:...
 # ...
@@ -81,7 +81,7 @@ binfmt support for aarch64 already setup on your host.
 To run graphical programs (headless), you can use xvfb-run, which is included:
 
 ```
-docker run -it --init --rm linaro/wine-arm64 xvfb-run wine-arm64 gui_program.exe
+docker run -it --init --rm docker.io/linaro/wine-arm64 xvfb-run wine-arm64 gui_program.exe
 # Note: --init is needed or xvfb-run hangs
 ```
 
@@ -90,7 +90,8 @@ docker run -it --init --rm linaro/wine-arm64 xvfb-run wine-arm64 gui_program.exe
 To run graphical programs on your host, you need to set `DISPLAY` and mount `/tmp/.X11-unix`:
 
 ```
-docker run -it --rm -e DISPLAY=$DISPLAY -v /tmp/.X11-unix:/tmp/.X11-unix linaro/wine-arm64 wine-arm64 gui_program.exe
+docker run -it --init --rm -e DISPLAY=$DISPLAY -v /tmp/.X11-unix:/tmp/.X11-unix --ipc host docker.io/linaro/wine-arm64 wine-arm64 gui_program.exe
+# ipc host is used to fix crash with X11 MIT-SHM extension
 ```
 
 # Build and run wine manually
