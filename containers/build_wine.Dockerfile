@@ -1,6 +1,7 @@
 ARG debian_arch=debian_arch_build_arg_must_be_set
+ARG docker_arch=docker_arch_build_arg_must_be_set
 
-FROM docker.io/$debian_arch/debian:bookworm
+FROM --platform=linux/$docker_arch docker.io/$debian_arch/debian:bookworm
 
 ENV CLANG_VERSION=16
 

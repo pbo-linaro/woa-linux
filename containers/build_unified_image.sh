@@ -20,7 +20,7 @@ wine_version=$1; shift
 image_name=$1; shift
 
 echo "build arm64 base image"
-podman build -t woa-linux-base-arm64 --build-arg debian_arch=arm64v8 - < $dockerfile_base
+podman build -t woa-linux-base-arm64 --build-arg docker_arch=arm64 --build-arg debian_arch=arm64v8 - < $dockerfile_base
 
 echo "build unified image"
 podman build -t $image_name --build-arg WINE_VERSION=$wine_version $wine_dir -f $dockerfile_unified

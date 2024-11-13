@@ -14,9 +14,16 @@ arch: x64 | arm64"
 arch=$1; shift
 
 debian_arch=
+docker_arch=
 case $arch in
-    x64) debian_arch=amd64;;
-    arm64) debian_arch=arm64v8;;
+    x64)
+        debian_arch=amd64
+        docker_arch=amd64
+        ;;
+    arm64)
+        debian_arch=arm64v8
+        docker_arch=arm64
+        ;;
     *) die "unknown arch $arch (should be x64 or arm64)";;
 esac
 
@@ -25,7 +32,7 @@ image=woa-linux-$arch
 dockerfile=$script_dir/build_wine.Dockerfile
 
 # build silently container
-build_args="--build-arg debian_arch=$debian_arch -t $image"
+build_args="--build-arg debian_arch=$debian_arch --build-arg docker_arch=$docker_arch -t $image"
 ret=0
 timeout 1 podman build $build_args - < $dockerfile >& /dev/null || ret=$?
 if [ $ret -ne 0 ]; then
