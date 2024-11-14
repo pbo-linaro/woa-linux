@@ -16,7 +16,7 @@ RUN apt purge -y llvm-* clang-* libclang-* libLLVM* && \
 
 ################################################################################
 
-FROM --platform=linux/amd64 docker.io/amd64/debian:bookworm AS image
+FROM --platform=linux/amd64 docker.io/debian:bookworm AS image
 
 ENV WINE_ARM64_ROOT=/opt/wine-arm64
 
@@ -113,7 +113,7 @@ RUN cd /tmp && \
 ################################################################################
 
 # squash final image (do not use scratch to force correct architecture)
-FROM --platform=linux/amd64 docker.io/amd64/debian:bookworm
+FROM --platform=linux/amd64 docker.io/debian:bookworm
 COPY --from=image / /
 
 ENV LC_ALL=en_US.UTF-8
