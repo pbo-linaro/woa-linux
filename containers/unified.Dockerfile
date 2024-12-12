@@ -25,11 +25,12 @@ COPY --from=rootfs-arm64 / $WINE_ARM64_ROOT/
 
 # we use qemu for emulation
 # get prebuilt version, so we can update it easily later
+# we use the list of debian packages, sorted with last modified package first.
 RUN apt update && apt install -y wget lynx binutils
 RUN cd /tmp && \
     mkdir qemu && cd qemu && \
     QEMU_VERSION=9.2 &&\
-    wget -q $(lynx -listonly -dump -nonumbers http://ftp.debian.org/debian/pool/main/q/qemu/ | \
+    wget -q $(lynx -listonly -dump -nonumbers 'https://ftp.debian.org/debian/pool/main/q/qemu/?C=M;O=D' | \
     grep qemu-user_${QEMU_VERSION}.*amd64.deb | head -n 1) && \
     ar x *.deb && \
     tar xf data.tar.xz && \
