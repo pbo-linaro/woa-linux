@@ -28,9 +28,9 @@ COPY --from=rootfs-arm64 / $WINE_ARM64_ROOT/
 RUN apt update && apt install -y wget lynx binutils
 RUN cd /tmp && \
     mkdir qemu && cd qemu && \
-    QEMU_VERSION=9.1 &&\
+    QEMU_VERSION=9.2 &&\
     wget -q $(lynx -listonly -dump -nonumbers http://ftp.debian.org/debian/pool/main/q/qemu/ | \
-    grep qemu-user_${QEMU_VERSION}.*amd64.deb | tail -n 1) && \
+    grep qemu-user_${QEMU_VERSION}.*amd64.deb | head -n 1) && \
     ar x *.deb && \
     tar xf data.tar.xz && \
     mv usr/bin/qemu-aarch64 /usr/bin && \
