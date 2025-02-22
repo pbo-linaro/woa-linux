@@ -54,15 +54,19 @@ RUN cd $WINE_ARM64_ROOT/usr/lib/aarch64-linux-gnu &&\
 # Need to call them using qemu to not rely on binfmt.
 # This is very slow on linux-arm64, as qemu-x64 and qemu-aarch64 stack.
 # So, allow user to bypass this by setting WINE_NO_EMULATOR=1
+#
+# wine-preloader was moved from /usr/bin to /usr/lib/wine/aarch64-unix/
+# with wine-10.2. We move it (optionally) in previous location to fix that.
 RUN cd $WINE_ARM64_ROOT/usr/bin &&\
+    (mv ../lib/wine/aarch64-unix/wine-preloader . || true) &&\
+    ln -s $(pwd)/wine-preloader $WINE_ARM64_ROOT/usr/lib/wine/aarch64-unix/wine-preloader && \
     for bin in wine wineserver wine-preloader; do\
         mv $bin $bin.bin &&\
         echo '#!/usr/bin/env bash' > s &&\
-        echo 'root=$(readlink -f $(dirname $0)/../../)' >> s &&\
-        echo 'export LD_LIBRARY_PATH=$root/usr/lib/aarch64-linux-gnu' >> s &&\
+        echo 'export LD_LIBRARY_PATH='$WINE_ARM64_ROOT'/usr/lib/aarch64-linux-gnu' >> s &&\
         echo 'emulator="qemu-aarch64"' >> s &&\
         echo '[ "$WINE_NO_EMULATOR" == "1" ] && emulator=' >> s &&\
-        echo '$emulator $root/usr/bin/'$bin'.bin ''"$@"' >> s &&\
+        echo '$emulator '$WINE_ARM64_ROOT'/usr/bin/'$bin'.bin ''"$@"' >> s &&\
         chmod +x s && mv s $bin || exit 1; \
     done
 
