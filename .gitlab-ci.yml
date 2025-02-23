@@ -10,18 +10,14 @@ stages:
         WINE_LATEST: ["10.2"]
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-  retry: 2
 
 build-wine-arm64-image:
-  # build on our self-hosted runners
-  tags: [linux-arm64]
+  tags: [saas-linux-small-arm64]
   extends: .wine-versions
   stage: build-images
+  image: mgoltzsche/podman
   script:
-    # cleanup all images
-    - podman rmi --all -f
-    # cleanup all stalled containers
-    - podman system prune -af
+    - apk add bash
     - ./containers/build_unified_image.sh $WINE_VERSION wine-arm64:$WINE_VERSION
     - podman login docker.io -u $DOCKERHUB_USERNAME -p $DOCKERHUB_PASSWORD
     - podman tag wine-arm64:$WINE_VERSION docker.io/linaro/wine-arm64:$WINE_VERSION.test
