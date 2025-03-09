@@ -12,12 +12,15 @@ stages:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
 build-wine-arm64-image:
-  tags: [saas-linux-small-arm64]
+  tags: [saas-linux-large-arm64]
   extends: .wine-versions
   stage: build-images
-  image: mgoltzsche/podman
+  image: debian:stable
   script:
-    - apk add bash
+    - apt update && apt install -y podman ca-certificates binfmt-support qemu-user-static
+    - /usr/sbin/update-binfmts --disable
+    - /usr/sbin/update-binfmts --enable
+    - /usr/sbin/update-binfmts --display
     - ./containers/build_unified_image.sh $WINE_VERSION wine-arm64:$WINE_VERSION
     - podman login docker.io -u $DOCKERHUB_USERNAME -p $DOCKERHUB_PASSWORD
     - podman tag wine-arm64:$WINE_VERSION docker.io/linaro/wine-arm64:$WINE_VERSION.test
@@ -26,8 +29,9 @@ build-wine-arm64-image:
 test-wine-arm64-image:
   extends: .wine-versions
   stage: test-images
-  image: mgoltzsche/podman
+  image: debian:stable
   script:
+    - apt update && apt install -y podman ca-certificates
     - |
       podman run --rm docker.io/linaro/wine-arm64:$WINE_VERSION.test bash -c '
       git clone https://gitlab.com/Linaro/windowsonarm/woa-linux-examples &&
@@ -43,9 +47,10 @@ test-wine-arm64-image:
 
 publish-wine-arm64-image:
   extends: .wine-versions
-  image: mgoltzsche/podman
+  image: debian:stable
   stage: publish-images
   script:
+    - apt update && apt install -y podman ca-certificates
     - podman login docker.io -u $DOCKERHUB_USERNAME -p $DOCKERHUB_PASSWORD
     - podman pull docker.io/linaro/wine-arm64:$WINE_VERSION.test
     - podman tag docker.io/linaro/wine-arm64:$WINE_VERSION.test docker.io/linaro/wine-arm64:$WINE_VERSION
